@@ -33,7 +33,7 @@ Unlike traditional collectors that rely on long **Stop-The-World (STW)** pauses 
 
 When running OpenJDK with Shenandoah GC on Android, **NUMA (`Non-Uniform Memory Access`) is disabled** for the following reasons:
 
-1. **Android Uses UMA Hardware:** Mobile devices rely on a **System-on-Chip (SoC)** architecture with **Uniform Memory Access (UMA)**. All CPU cores share a single, unified pool of RAM with equal access latency—there are no separate memory nodes like on multi-socket servers.
+1. **Mobile Uses UMA Hardware:** Mobile devices rely on a **System-on-Chip (SoC)** architecture with **Uniform Memory Access (UMA)**. All CPU cores share a single, unified pool of RAM with equal access latency—there are no separate memory nodes like on multi-socket servers.
 2. **Lack of Kernel & Bionic Support:** The mobile kernel do not include NUMA libraries (such as `libnuma`) or enable NUMA system calls (`mbind`, `set_mempolicy`, etc.).
 3. **Prevents Startup Warnings & Overhead:** Explicitly disabling NUMA avoids failed memory-node queries, unnecessary initialization overhead, and warning logs during JVM startup.
 
@@ -41,7 +41,7 @@ When running OpenJDK with Shenandoah GC on Android, **NUMA (`Non-Uniform Memory 
 
 ## 🚀 Usage
 
-To enable Shenandoah GC and explicitly disable NUMA on Android, pass the following JVM flags:
+To enable Shenandoah GC and explicitly disable NUMA on mobile, pass the following JVM flags:
 
 ```bash
 -XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC -XX:-UseNUMA -Xlog:gc     
