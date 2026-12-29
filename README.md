@@ -1,6 +1,58 @@
-# mobile-openjdk8-build-multiarch 
+# OpenJDK with Shenandoah GC on Android
 
-Based on http://openjdk.java.net/projects/mobile/android.html
+![Java](https://img.shields.io/badge/Java-OpenJDK-ED8B00?logo=openjdk&logoColor=white)
+![GC](https://img.shields.io/badge/GC-Shenandoah-EE0000?logo=redhat&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+
+This guide explains how **Shenandoah GC** works in OpenJDK and why **NUMA (Non-Uniform Memory Access)** must be disabled when running it on Android environments (such as PojavLauncher or embedded Android systems).
+
+---
+
+## 📌 Overview: What is Shenandoah GC?
+
+**Shenandoah GC** is a low-latency, concurrent garbage collector for the Java Virtual Machine (JVM) developed by Red Hat. Introduced as an experimental feature in Java 12 and made production-ready in Java 15, its primary goal is to keep GC pause times short and predictable (**typically under 10 ms**), regardless of heap size.
+
+### Key Mechanisms
+Unlike traditional collectors that rely on long **Stop-The-World (STW)** pauses to move objects, Shenandoah performs most of its work concurrently while your application threads keep running:
+* **Region-Based Heap:** Divides the heap into small, equal-sized regions to prioritize cleaning regions with the most garbage.
+* **Load-Reference Barriers (LRBs):** Intercepts object reference reads during compaction to ensure the application always accesses the up-to-date copy of an object.
+* **Concurrent Evacuation:** Copies live objects from fragmented regions to free regions in the background.
+
+### The GC Cycle
+1. **Init Mark (STW):** Brief pause to prepare the heap and scan GC roots.
+2. **Concurrent Marking:** Traces live objects while the application runs.
+3. **Final Mark (STW):** Brief pause to finish marking objects modified during the previous phase.
+4. **Concurrent Evacuation:** Moves live objects to free regions concurrently.
+5. **Init / Concurrent Update Refs:** Updates references to point to the newly moved objects.
+6. **Final Update Refs (STW):** Quick final pause to update remaining GC roots and reclaim empty regions.
+
+---
+
+## ⚠️ Important: Why NUMA is Disabled on Android
+
+When running OpenJDK with Shenandoah GC on Android, **NUMA (`Non-Uniform Memory Access`) is disabled** for the following reasons:
+
+1. **Android Uses UMA Hardware:** Mobile devices rely on a **System-on-Chip (SoC)** architecture with **Uniform Memory Access (UMA)**. All CPU cores share a single, unified pool of RAM with equal access latency—there are no separate memory nodes like on multi-socket servers.
+2. **Lack of Kernel & Bionic Support:** The Android Linux kernel and **Bionic** (Android's standard C library) do not include NUMA libraries (such as `libnuma`) or enable NUMA system calls (`mbind`, `set_mempolicy`, etc.).
+3. **Prevents Startup Warnings & Overhead:** Explicitly disabling NUMA avoids failed memory-node queries, unnecessary initialization overhead, and warning logs during JVM startup.
+
+---
+
+## 🚀 Usage
+
+To enable Shenandoah GC and explicitly disable NUMA on Android, pass the following JVM flags:
+
+```bash
+-XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC -XX:-UseNUMA -Xlog:gc     
+```
+---
+
+## 💡 When to Use Shenandoah GC
+
+| ✅ Recommended | ❌ Not Recommended |
+| :--- | :--- |
+| Latency-sensitive apps (APIs, real-time processing, game servers) | Workloads where maximum raw CPU throughput is the top priority |
+| Applications with large heaps where sudden pauses hurt UX | Tightly CPU-constrained environments sensitive to barrier overhead |
 
 ## Building 
 
@@ -80,4 +132,3 @@ export JVM_VARIANTS=[client/server] # default: client (aarch32), server (other a
 ./removejdkdebuginfo.sh
 ./tarjdk.sh
 ```
-
