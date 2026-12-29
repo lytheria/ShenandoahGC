@@ -3,6 +3,7 @@
 ![Java](https://img.shields.io/badge/Java-OpenJDK-ED8B00?logo=openjdk&logoColor=white)
 ![GC](https://img.shields.io/badge/GC-Shenandoah-EE0000?logo=redhat&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+![Platform](https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=ios&logoColor=white)
 
 This guide explains how **Shenandoah GC** works in OpenJDK and why **NUMA (Non-Uniform Memory Access)** must be disabled when running it on Android environments (such as PojavLauncher or embedded Android systems).
 
