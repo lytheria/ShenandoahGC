@@ -1,4 +1,4 @@
-name: Build OpenJDK 17 ARM64 (Shenandoah)
+name: Build OpenJDK 17 ARM64 (Shenandoah) – Adoptium
 
 on:
   workflow_dispatch:
